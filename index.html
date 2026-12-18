@@ -381,12 +381,12 @@ drw.addEventListener('click',e=>{if(e.target.closest('[data-dclose]'))closeCart(
 addEventListener('keydown',e=>{if(e.key==='Escape')closeCart()});
 $('cartbtn').onclick=openCart;
 $('comprar').onclick=()=>{const c=cur(),ex=bag.find(b=>b.pid===c.pid&&b.tam===c.tam);ex?ex.q++:bag.push(c);save();renderCart();openCart();
-  try{window.fbq&&fbq('track','AddToCart',{value:c.preco,currency:'BRL',content_ids:[String(c.pid)],content_type:'product'})}catch(e){}};
+  try{window.fbq&&fbq('trackCustom','LP_AdicionouKit',{value:c.preco,currency:'BRL',content_ids:[String(c.pid)]})}catch(e){}};
 $('maisum').addEventListener('click',()=>setTimeout(()=>document.querySelector('.bhead').scrollIntoView({behavior:'smooth'}),260));
 const postFr=it=>new Promise(res=>{const f=document.createElement('form');f.method='post';f.action='https://www.nikodogs.com.br/comprar/';f.target='cartfr';[['add_to_cart',it.pid],['variation[0]',it.tam],['quantity',it.q]].forEach(([k,v])=>{const i=document.createElement('input');i.type='hidden';i.name=k;i.value=v;f.appendChild(i)});document.body.appendChild(f);const fr=$('cartfr');let ok=false;const done=()=>{if(ok)return;ok=true;fr.removeEventListener('load',done);f.remove();res()};fr.addEventListener('load',done);setTimeout(done,6000);f.submit()});
 let enviando=false;
 $('finalizar').onclick=async()=>{if(!bag.length||enviando)return;enviando=true;const t=bag.reduce((a,b)=>a+b.q*b.preco,0);
-  try{window.fbq&&fbq('track','InitiateCheckout',{value:t,currency:'BRL',num_items:bag.reduce((a,b)=>a+b.q,0)})}catch(e){}
+  try{window.fbq&&fbq('trackCustom','LP_FoiProCarrinho',{value:t,currency:'BRL',num_items:bag.reduce((a,b)=>a+b.q,0)})}catch(e){}
   $('finalizar').textContent='Levando para o site...';
   for(const it of bag.slice(0,-1))await postFr(it);
   const last=bag[bag.length-1];$('f_pid').value=last.pid;$('f_var').value=last.tam;$('f_qty').value=last.q;
