@@ -429,7 +429,9 @@ $('comprar').onclick=()=>{const c=cur(),ex=bag.find(b=>b.pid===c.pid&&b.tam===c.
   try{window.fbq&&fbq('trackCustom',c.av?'LP_AdicionouAvulso':'LP_AdicionouKit',{value:c.preco,currency:'BRL',content_ids:[String(c.pid)]})}catch(e){}
   try{window.gtag&&gtag('event',c.av?'lp_adicionou_avulso':'lp_adicionou_kit',{value:c.preco,currency:'BRL',item_id:String(c.pid)})}catch(e){}};
 $('maisum').addEventListener('click',()=>setTimeout(()=>document.querySelector('.bhead').scrollIntoView({behavior:'smooth'}),260));
-const postFr=it=>new Promise(res=>{const f=document.createElement('form');f.method='post';f.action='https://www.nikodogs.com.br/comprar/';f.target='cartfr';[['add_to_cart',it.pid]].concat(it.tam?[['variation[0]',it.tam]]:[],[['quantity',it.q]]).forEach(([k,v])=>{const i=document.createElement('input');i.type='hidden';i.name=k;i.value=v;f.appendChild(i)});document.body.appendChild(f);const fr=$('cartfr');let ok=false;const done=()=>{if(ok)return;ok=true;fr.removeEventListener('load',done);f.remove();res()};fr.addEventListener('load',done);setTimeout(done,6000);f.submit()});
+const UTM=(()=>{try{const q=new URLSearchParams(location.search),o=new URLSearchParams();['utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid'].forEach(k=>{if(q.get(k))o.set(k,q.get(k))});let t=o.toString();if(t)sessionStorage.setItem('nkutm',t);else t=sessionStorage.getItem('nkutm')||'';return t?'?'+t:''}catch(e){return ''}})();
+const CART='https://www.nikodogs.com.br/comprar/'+UTM;
+const postFr=it=>new Promise(res=>{const f=document.createElement('form');f.method='post';f.action=CART;f.target='cartfr';[['add_to_cart',it.pid]].concat(it.tam?[['variation[0]',it.tam]]:[],[['quantity',it.q]]).forEach(([k,v])=>{const i=document.createElement('input');i.type='hidden';i.name=k;i.value=v;f.appendChild(i)});document.body.appendChild(f);const fr=$('cartfr');let ok=false;const done=()=>{if(ok)return;ok=true;fr.removeEventListener('load',done);f.remove();res()};fr.addEventListener('load',done);setTimeout(done,6000);f.submit()});
 let enviando=false;
 $('finalizar').onclick=async()=>{if(!bag.length||enviando)return;enviando=true;const t=bag.reduce((a,b)=>a+b.q*b.preco,0);
   try{window.fbq&&fbq('trackCustom','LP_FoiProCarrinho',{value:t,currency:'BRL',num_items:bag.reduce((a,b)=>a+b.q,0)})}catch(e){}
@@ -437,7 +439,7 @@ $('finalizar').onclick=async()=>{if(!bag.length||enviando)return;enviando=true;c
   $('finalizar').textContent='Levando para o site...';
   for(const it of bag.slice(0,-1))await postFr(it);
   const last=bag[bag.length-1];$('f_pid').value=last.pid;$('f_var').value=last.tam;$('f_var').disabled=!last.tam;$('f_qty').value=last.q;
-  bag.length=0;save();$('cartform').submit()};
+  bag.length=0;save();$('cartform').action=CART;$('cartform').submit()};
 /* barra do topo rotativa */
 const MSG=['Pedido pago até 11h em dia útil sai no mesmo dia','Troca de tamanho grátis, frete por nossa conta','No kit, a coleira vai de presente','Consulte o frete pelo CEP antes de comprar'];let mi=0;
 setInterval(()=>{mi=(mi+1)%MSG.length;$('topbar').textContent=MSG[mi]},4000);
