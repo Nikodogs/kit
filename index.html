@@ -47,7 +47,9 @@ header{display:flex;justify-content:space-between;align-items:center;padding:12p
 .gal img{flex:0 0 100%;scroll-snap-align:start;aspect-ratio:1/1;object-fit:cover;border-radius:18px;background:#fff}
 .dots{display:flex;gap:6px;justify-content:center;margin-top:10px}.dots i{width:7px;height:7px;border-radius:50%;background:#ccc}.dots i.on{background:var(--preto)}
 .lbl{display:flex;align-items:center;gap:10px;font-size:14px;margin:18px 0 10px}.lbl:after{content:"";flex:1;border-top:1px solid var(--linha)}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.upsell{margin-top:12px;border-top:1px solid var(--linha);padding-top:12px;font-size:14px}.upsell button{background:none;border:0;padding:0;font:inherit;font-weight:600;text-decoration:underline;cursor:pointer;color:var(--preto)}
+.opt[disabled]{opacity:.35;text-decoration:line-through;cursor:not-allowed}
 .tab{position:relative;background:#fff;border:1.5px solid var(--linha);border-radius:999px;padding:12px 8px;font:inherit;font-size:14px;cursor:pointer;color:var(--preto)}
 .tab[aria-pressed=true]{border:2.5px solid var(--preto);font-weight:600}
 .tab small{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--verde);border:1px solid var(--preto);border-radius:6px;font-size:10px;padding:0 6px;white-space:nowrap;font-weight:600}
@@ -112,6 +114,7 @@ header{display:flex;justify-content:space-between;align-items:center;padding:12p
     <h1 style="margin-top:12px">Kit Niko</h1>
     <div class="lbl">Escolha seu kit</div>
     <div class="tabs" id="kits"></div>
+    <div id="pecawrap" hidden><div class="lbl">Peça</div><div class="opts" id="pecas"></div></div>
     <div class="lbl">Estampa: <strong id="estnome" style="margin-left:4px"></strong></div>
     <div class="sw" id="estampas"></div>
   </div>
@@ -124,13 +127,13 @@ header{display:flex;justify-content:space-between;align-items:center;padding:12p
       <div class="t" id="cnome"></div>
       <div class="p"><span id="preco"></span><s id="velho"></s></div>
       <ul class="chk" id="clist"></ul>
-      <div class="lbl" style="margin:14px 0 0">Vem na caixa</div>
+      <div class="lbl" id="boxlbl" style="margin:14px 0 0">Vem na caixa</div>
       <div class="box" id="cbox"></div>
     </div>
 
-    <div class="lbl">Tamanho (peitoral e coleira)</div>
+    <div id="tamwrap"><div class="lbl" id="tamlbl">Tamanho (peitoral e coleira)</div>
     <div class="opts" id="tamanhos"></div>
-    <div class="sizeinfo" id="sizeinfo"></div>
+    <div class="sizeinfo" id="sizeinfo"></div></div>
 
     <button type="button" class="btn" id="comprar">Adicionar ao carrinho</button>
     <form id="cartform" method="post" action="https://www.nikodogs.com.br/comprar/" hidden><input type="hidden" name="add_to_cart" id="f_pid"><input type="hidden" name="variation[0]" id="f_var"><input type="hidden" name="quantity" id="f_qty" value="1"></form>
@@ -286,28 +289,64 @@ const KITS={
 };
 const ICO={"peit": "<svg viewBox=\"0 0 48 48\" width=\"34\" height=\"34\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\"><path d=\"M14 8v32M34 8v32M14 22h20\"/><rect x=\"20\" y=\"18\" width=\"8\" height=\"8\" rx=\"2\"/><circle cx=\"24\" cy=\"12\" r=\"2.5\"/></svg>", "guia": "<svg viewBox=\"0 0 48 48\" width=\"34\" height=\"34\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\"><ellipse cx=\"14\" cy=\"13\" rx=\"7\" ry=\"8\"/><path d=\"M19 19c6 6 10 9 14 15\"/><path d=\"M33 34v4a4 4 0 0 0 8 0v-6a3 3 0 0 0-6 0\"/></svg>", "nh": "<svg viewBox=\"0 0 48 48\" width=\"34\" height=\"34\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\"><path d=\"M8 18c8-5 24-5 32 0\"/><rect x=\"20\" y=\"14\" width=\"8\" height=\"7\" rx=\"2\"/><path d=\"M24 21c0 8 4 12 8 16\"/><path d=\"M32 37v3a3 3 0 0 0 6 0v-4\"/></svg>", "col": "<svg viewBox=\"0 0 48 48\" width=\"34\" height=\"34\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\"><circle cx=\"24\" cy=\"22\" r=\"13\"/><circle cx=\"24\" cy=\"22\" r=\"9\"/><rect x=\"19\" y=\"31\" width=\"10\" height=\"6\" rx=\"2\"/><circle cx=\"24\" cy=\"41\" r=\"2.5\"/></svg>"};
 const PECAS={"Black": {"peit": "https://acdn-us.mitiendanube.com/stores/001/448/639/products/tmp_b64_02225a01-efea-4c38-9bf1-07722913b2d8_1448639_1492618-384db60de4f17637eb17755049455608-640-0.webp", "guia": "https://acdn-us.mitiendanube.com/stores/001/448/639/products/tmp_b64_4ebb03fa-5d7e-41fc-8f38-7fc8c0fe2d85_1448639_1492618-7e993e2c388d5f75dc17755049287963-640-0.webp", "col": "https://acdn-us.mitiendanube.com/stores/001/448/639/products/coleira-1-cef6dfd9b2c052a7dc17606273697353-640-0.webp"}, "Checkerboard": {"peit": "https://acdn-us.mitiendanube.com/stores/001/448/639/products/peitoral-h-checkerboard-ea322299aab988ceb017882936534454-640-0.webp", "guia": "https://acdn-us.mitiendanube.com/stores/001/448/639/products/guia-trad-1-checkerboard-f5c08a8673b091673e17882940954603-640-0.webp", "col": "https://acdn-us.mitiendanube.com/stores/001/448/639/products/coleira-checkerboard-1-3098c2585a56019c1a17882929600990-640-0.webp", "nh": "https://acdn-us.mitiendanube.com/stores/001/448/639/products/no-hands-checkerboard-1-bb4b0e0b90188c4a1417882947396240-640-0.webp"}, "Dogs Of All Flavours": {"peit": "https://acdn-us.mitiendanube.com/stores/001/448/639/products/peitoral-8271c3e2cab15d027217755023386951-640-0.webp", "guia": "https://acdn-us.mitiendanube.com/stores/001/448/639/products/guia-dogs-of-all-flavours-fundo-branco-ec65c3ff237b50b51517754998264341-640-0.webp", "col": "https://acdn-us.mitiendanube.com/stores/001/448/639/products/coleira-dogs-of-all-flavours-fundo-branco-534ebbe7746a53ba4d17754996701272-640-0.webp"}, "Horizon": {"peit": "https://acdn-us.mitiendanube.com/stores/001/448/639/products/peitoral-h-horizon-318b6bbb9d6cc6fb7517882937696862-640-0.webp", "guia": "https://acdn-us.mitiendanube.com/stores/001/448/639/products/guia-trad-1-horizon-00c1f52a1b0a3092b617882942849625-640-0.webp", "col": "https://acdn-us.mitiendanube.com/stores/001/448/639/products/coleira-horizon-1-4b714e6534b7ff8c6417882932802123-640-0.webp", "nh": "https://acdn-us.mitiendanube.com/stores/001/448/639/products/no-hands-horizon-1-1b9920e7ca8ed2da5817882950465696-640-0.webp"}, "Laranja Neon": {"peit": "https://acdn-us.mitiendanube.com/stores/001/448/639/products/2-laranja-neon-b5ba9f9182c776cd4f17391100440850-640-0.webp", "guia": "https://acdn-us.mitiendanube.com/stores/001/448/639/products/3-laranja-neon-7a1ca88ce7c7d5268117391102999452-640-0.webp", "col": "https://acdn-us.mitiendanube.com/stores/001/448/639/products/1-laranja-neon-54cb081df38380dc1217391102312445-640-0.webp"}, "Planet Life": {"peit": "https://acdn-us.mitiendanube.com/stores/001/448/639/products/peitoral-a71f31e48f1497c85a17507942575023-640-0.webp", "guia": "https://acdn-us.mitiendanube.com/stores/001/448/639/products/guia-92598b8380c27eaaf717507943725433-640-0.webp", "col": "https://acdn-us.mitiendanube.com/stores/001/448/639/products/coleira-horizontal-d12eb1087caba8db4e17507939226448-640-0.webp"}, "Shore": {"peit": "https://acdn-us.mitiendanube.com/stores/001/448/639/products/peitoral-h-shore-1-6273abf53602dee9c017882935220222-640-0.webp", "guia": "https://acdn-us.mitiendanube.com/stores/001/448/639/products/guia-trad-1-shore-cc2430fe06ba026cd617882938562203-640-0.webp", "col": "https://acdn-us.mitiendanube.com/stores/001/448/639/products/coleira-shore-1-7b6347183d494d940b17882931358323-640-0.webp", "nh": "https://acdn-us.mitiendanube.com/stores/001/448/639/products/no-hands-shore-1-fce71027507fb401d417882948960929-640-0.webp"}, "Verde Neon": {"peit": "https://acdn-us.mitiendanube.com/stores/001/448/639/products/6-verde-neon-d18fba24d62705e10017391101412993-640-0.webp", "guia": "https://acdn-us.mitiendanube.com/stores/001/448/639/products/3-verde-neon-d8d7c9d7e5458e533e17391103297249-640-0.webp", "col": "https://acdn-us.mitiendanube.com/stores/001/448/639/products/2-verde-neon-bcfa8e706d7428d2f317391102638972-640-0.webp"}};
+const NOVO=Date.now()>=Date.parse('2027-01-01T00:00:00-03:00');
+const AV={
+ peit:{nome:'Peitoral H',p:[119,109],sz:['P','M','G'],lbl:'Tamanho',info:null,it:['Formato H, ajustável no pescoço e no peito','Ferragens metálicas','Feito à mão em Campinas'],
+  est:{'Checkerboard':363217241,'Shore':363217020,'Horizon':363217117,'Black':300551921,'Verde Neon':254233025,'Laranja Neon':254233054,'Planet Life':278063999,'Dogs Of All Flavours':335730021}},
+ bw:{nome:'Peitoral Better Walk',p:[149,149],sz:['P','M','G'],lbl:'Tamanho',info:null,it:['Peitoral anti-puxão com argola no peito','Ferragens metálicas','Feito à mão em Campinas'],
+  est:{'Checkerboard':363217480,'Shore':363217783,'Horizon':363217649},
+  img:{'Checkerboard':'https://acdn-us.mitiendanube.com/stores/001/448/639/products/bw-checkerboard-fb2ec2df7a16daa73a17882946504057-1024-1024.webp','Shore':'https://acdn-us.mitiendanube.com/stores/001/448/639/products/bw-shore-0f340ec9d0477d47ad17882944911191-1024-1024.webp','Horizon':'https://acdn-us.mitiendanube.com/stores/001/448/639/products/bw-horizon-57a13a8444659c407217882943932745-1024-1024.webp'}},
+ guia:{nome:'Guia',p:[109,89],sz:['P','M','G'],lbl:'Tamanho',info:'Escolha o mesmo tamanho do peitoral. A G tem uma segunda alça perto do mosquetão.',it:['1,20 m, com alça de mão','Mosquetão metálico com trava de rosca','Feita à mão em Campinas'],
+  est:{'Checkerboard':363215978,'Shore':363215780,'Horizon':363215883,'Black':300550700,'Verde Neon':254232925,'Laranja Neon':254232962,'Planet Life':278064579,'Dogs Of All Flavours':335729680}},
+ nh:{nome:'Guia No Hands',p:[159,149],sz:[],lbl:'',info:null,it:['Ajustável de 1,20 m a 2,80 m','Na cintura, atravessada ou como guia tradicional','Reguladores e ferragens de metal'],
+  est:{'Checkerboard':363216310,'Shore':363216101,'Horizon':363216215,'Black':300552577,'Verde Neon':254689918,'Laranja Neon':254689748,'Planet Life':278065484,'Dogs Of All Flavours':335730612}},
+ col:{nome:'Coleira',p:[59,49],sz:['P','M','G'],pp:['Checkerboard','Shore','Horizon'],lbl:'Tamanho',info:'Escolha o mesmo tamanho do peitoral.',it:['Regulável no pescoço','Ferragens metálicas','Feita à mão em Campinas'],
+  est:{'Checkerboard':363215656,'Shore':363215358,'Horizon':363215498,'Black':300549642,'Verde Neon':254232882,'Laranja Neon':254232905,'Planet Life':278062950,'Dogs Of All Flavours':335728995}}
+};
+const AVORD=['peit','guia','nh','col','bw'];
+const OUT={'bw|Horizon|P':1,'bw|Checkerboard|P':1};
+const avPreco=(k,t)=>t==='PP'?49:AV[k].p[NOVO?1:0];
+const avSizes=k=>{const a=AV[k];return (a.pp&&a.pp.includes(s.est)?['PP']:[]).concat(a.sz)};
+const avImg=k=>{const a=AV[k];if(a.img)return a.img[s.est];const u=(PECAS[s.est]||{})[k];return u?u.replace('-640-0.webp','-1024-1024.webp'):''};
 const SIZE={P:'P · pescoço 24 a 38 cm · peito 32 a 53 cm',M:'M · pescoço 31 a 50 cm · peito 42 a 69 cm',G:'G · pescoço 40 a 67 cm · peito 60 a 100 cm'};
 const bag=[];
-const s={kit:'passeio',est:'Checkerboard',tam:'M'};
+const s={kit:'passeio',est:'Checkerboard',tam:'M',peca:'peit'};
 const $=id=>document.getElementById(id);
-const src=h=>(window.PRE&&PRE[h])||IMG+h+'-1024-1024.webp';
+const src=h=>(window.PRE&&PRE[h])||(/^https?:/.test(h)?h:IMG+h+'-1024-1024.webp');
 const pimg=(e,k,alt)=>{const u=PECAS[e]&&PECAS[e][k];return u?'<img src="'+((window.PRE&&PRE[u])||u)+'" alt="'+alt+' '+e+'" loading="lazy">':'<b>'+ICO[k]+'</b>'};
-function swatches(el,list,cur){el.innerHTML='';list.forEach(e=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',e===cur);b.setAttribute('aria-label',e);const u=PECAS[e].col;b.innerHTML='<img alt="" src="'+((window.PRE&&PRE[u])||u)+'">';b.append(e);b.onclick=()=>{s.est=e;draw(true)};el.appendChild(b)})}
+function swatches(el,list,cur){el.innerHTML='';list.forEach(e=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',e===cur);b.setAttribute('aria-label',e);const u=PECAS[e].col;b.innerHTML='<img alt="" src="'+((window.PRE&&PRE[u])||u)+'">';b.append(e);b.onclick=()=>{s.est=e;fixSel();draw(true)};el.appendChild(b)})}
 function opts(el,list,cur,key){
   el.innerHTML='';
   list.forEach(v=>{const k=v.key||v,b=document.createElement('button');b.type='button';b.className=el.id==='kits'?'tab':'opt';b.setAttribute('aria-pressed',k===cur);
     b.textContent=v.label||v;if(v.badge){const sm=document.createElement('small');sm.textContent=v.badge;b.appendChild(sm)}
-    b.onclick=()=>{s[key]=k;if(key==='kit'&&!KITS[s.kit].est[s.est])s.est='Checkerboard';draw(key!=='tam')};el.appendChild(b)});
+    if(v.dis){b.disabled=true;b.title='Esgotado'}
+    b.onclick=()=>{s[key]=k;fixSel();draw(key!=='tam')};el.appendChild(b)});
 }
+function fixSel(){const L=s.kit==='avulso'?AV[s.peca].est:KITS[s.kit].est;if(!L[s.est])s.est='Checkerboard';if(s.kit==='avulso'){const z=avSizes(s.peca);if(z.length&&(!z.includes(s.tam)||OUT[s.peca+'|'+s.est+'|'+s.tam]))s.tam=z.find(t=>!OUT[s.peca+'|'+s.est+'|'+t])||z[0]}else if(s.tam==='PP')s.tam='P'}
 function gallery(){
+  if(s.kit==='avulso'){const lf=(LIFE[s.est]||[]).concat(s.est==='Checkerboard'?PH:[]),imgs=[avImg(s.peca)].filter(Boolean).concat(lf).map(u=>(window.PRE&&PRE[u])||u);
+    $('gal').innerHTML=imgs.map((u,i)=>'<img src="'+u+'" alt="'+AV[s.peca].nome+' '+s.est+'" loading="'+(i?'lazy':'eager')+'">').join('');
+    $('dots').innerHTML=imgs.map((u,i)=>'<i class="'+(i?'':'on')+'"></i>').join('');$('gal').scrollLeft=0;return}
   const k=KITS[s.kit],e=k.est[s.est],P=PECAS[s.est]||{},pc=k.box.map(b=>P[b[0]]).filter(Boolean).map(u=>u.replace('-640-0.webp','-1024-1024.webp')),lf=(LIFE[s.est]||[]).concat(s.est==='Checkerboard'?PH:[]),imgs=[src(e.img)].concat(lf,pc).map(u=>(window.PRE&&PRE[u])||u);
   $('gal').innerHTML=imgs.map((u,i)=>'<img src="'+u+'" alt="'+(i?'Niko '+s.est:k.nome+' '+s.est)+'" loading="'+(i?'lazy':'eager')+'">').join('');
   $('dots').innerHTML=imgs.map((u,i)=>'<i class="'+(i?'':'on')+'"></i>').join('');
   $('gal').scrollLeft=0;
 }
 function draw(g){
+  opts($('kits'),[{key:'passeio',label:'Kit Passeio',badge:'+ coleira'},{key:'maoslivres',label:'Mãos Livres',badge:'+ coleira'},{key:'avulso',label:'Avulsos'}],s.kit,'kit');
+  const av=s.kit==='avulso';$('pecawrap').hidden=!av;$('boxlbl').hidden=av;$('velho').hidden=av;
+  if(av){const a=AV[s.peca],z=avSizes(s.peca);
+    opts($('pecas'),AVORD.map(k=>({key:k,label:AV[k].nome})),s.peca,'peca');
+    swatches($('estampas'),Object.keys(a.est),s.est);$('estnome').textContent=s.est;
+    $('tamwrap').hidden=!z.length;$('tamlbl').textContent=a.lbl;
+    if(z.length){opts($('tamanhos'),z.map(t=>({key:t,label:t,dis:!!OUT[s.peca+'|'+s.est+'|'+t]})),s.tam,'tam');$('sizeinfo').textContent=a.info||SIZE[s.tam]||''}
+    $('cnome').textContent=a.nome+' · '+s.est;$('preco').textContent='R$ '+avPreco(s.peca,s.tam);
+    $('clist').innerHTML=a.it.concat(z.length?[]:['Tamanho único']).map(t=>'<li>'+t+'</li>').join('');
+    $('cbox').innerHTML=(s.peca==='peit'||s.peca==='guia')?'<div class="upsell" style="grid-column:1/-1;text-align:left">Peitoral H e guia juntos saem no <button type="button" id="upk">Kit Passeio por R$ 199, com a coleira de presente</button>.</div>':'';
+    $('cbox').style.borderTop=$('cbox').innerHTML?'':'0';const u=$('upk');if(u)u.onclick=()=>{s.kit='passeio';fixSel();draw(true)};
+    updBtn();if(g)gallery();return}
+  $('tamwrap').hidden=false;$('tamlbl').textContent='Tamanho (peitoral e coleira)';$('cbox').style.borderTop='';
   const k=KITS[s.kit],e=k.est[s.est];
-  opts($('kits'),[{key:'passeio',label:'Kit Passeio',badge:'+ coleira'},{key:'maoslivres',label:'Mãos Livres',badge:'+ coleira'}],s.kit,'kit');
   swatches($('estampas'),Object.keys(k.est),s.est);$('estnome').textContent=s.est;
   opts($('tamanhos'),['P','M','G'],s.tam,'tam');
   $('sizeinfo').textContent=SIZE[s.tam];
@@ -354,11 +393,11 @@ $('cepform').addEventListener('submit',e=>{
 });
 
 /* carrinho da landing: confere os kits e leva tudo para o carrinho do site */
-const cur=()=>{const k=KITS[s.kit],e=k.est[s.est];return{pid:e.pid,tam:s.tam,nome:k.nome,est:s.est,preco:k.preco,img:e.img,q:1}};
+const cur=()=>{if(s.kit==='avulso'){const a=AV[s.peca],z=avSizes(s.peca);return{pid:a.est[s.est],tam:z.length?s.tam:'',nome:a.nome,est:s.est,preco:avPreco(s.peca,s.tam),img:avImg(s.peca)||PECAS[s.est].col,q:1,av:1}}const k=KITS[s.kit],e=k.est[s.est];return{pid:e.pid,tam:s.tam,nome:k.nome,est:s.est,preco:k.preco,img:e.img,q:1}};
 function save(){try{sessionStorage.setItem('nkcart',JSON.stringify(bag))}catch(e){}}
 try{(JSON.parse(sessionStorage.getItem('nkcart')||'[]')||[]).forEach(x=>bag.push(x))}catch(e){}
 setTimeout(renderCart,0);
-function updBtn(){const k=KITS[s.kit];$('comprar').textContent='Adicionar ao carrinho · R$ '+k.preco;renderCart()}
+function updBtn(){const v=s.kit==='avulso'?avPreco(s.peca,s.tam):KITS[s.kit].preco;$('comprar').textContent='Adicionar ao carrinho · R$ '+v;renderCart()}
 function renderCart(){
   const n=bag.reduce((a,b)=>a+b.q,0),t=bag.reduce((a,b)=>a+b.q*b.preco,0);
   $('cartn').hidden=!n;$('cartn').textContent=n;$('dempty').hidden=!!n;$('finalizar').disabled=!n;
@@ -366,13 +405,13 @@ function renderCart(){
   const ul=$('dlist');ul.innerHTML='';
   bag.forEach((b,i)=>{const li=document.createElement('li');
     const im=document.createElement('img');im.src=src(b.img);im.alt='';
-    const mid=document.createElement('div');const bb=document.createElement('b');bb.textContent=b.nome;mid.append(bb,b.est+' · tamanho '+b.tam);
+    const mid=document.createElement('div');const bb=document.createElement('b');bb.textContent=b.nome;mid.append(bb,b.est+(b.tam?' · tamanho '+b.tam:''));
     const q=document.createElement('div');q.className='qty';const m=document.createElement('button');m.type='button';m.textContent='−';m.setAttribute('aria-label','Diminuir');const sp=document.createElement('span');sp.textContent=b.q;const p=document.createElement('button');p.type='button';p.textContent='+';p.setAttribute('aria-label','Aumentar');
     m.onclick=()=>{b.q>1?b.q--:bag.splice(i,1);save();renderCart()};p.onclick=()=>{b.q++;save();renderCart()};q.append(m,sp,p);mid.appendChild(q);
     const pr=document.createElement('div');pr.className='pr';pr.textContent='R$ '+(b.q*b.preco);const rm=document.createElement('button');rm.type='button';rm.className='rm';rm.textContent='Remover';rm.onclick=()=>{bag.splice(i,1);save();renderCart()};pr.appendChild(rm);
     li.append(im,mid,pr);ul.appendChild(li)});
   if(window.LASTFR)$('dfrete').textContent=LASTFR;
-  const sl=document.querySelector('#sticky span');if(sl)sl.innerHTML=n?'<strong>'+n+(n>1?' kits':' kit')+' · R$ '+t+'</strong><br>no carrinho':'<strong>R$ '+KITS[s.kit].preco+'</strong><br>coleira de presente';
+  const sl=document.querySelector('#sticky span');if(sl)sl.innerHTML=n?'<strong>'+n+(n>1?' itens':' item')+' · R$ '+t+'</strong><br>no carrinho':(s.kit==='avulso'?'<strong>R$ '+avPreco(s.peca,s.tam)+'</strong><br>'+AV[s.peca].nome:'<strong>R$ '+KITS[s.kit].preco+'</strong><br>coleira de presente');
   const sa=document.querySelector('#sticky a');if(sa){sa.textContent=n?'Ver carrinho':'Escolher';sa.onclick=n?(e=>{e.preventDefault();openCart()}):null}
 }
 const drw=$('drw');
@@ -382,15 +421,15 @@ drw.addEventListener('click',e=>{if(e.target.closest('[data-dclose]'))closeCart(
 addEventListener('keydown',e=>{if(e.key==='Escape')closeCart()});
 $('cartbtn').onclick=openCart;
 $('comprar').onclick=()=>{const c=cur(),ex=bag.find(b=>b.pid===c.pid&&b.tam===c.tam);ex?ex.q++:bag.push(c);save();renderCart();openCart();
-  try{window.fbq&&fbq('trackCustom','LP_AdicionouKit',{value:c.preco,currency:'BRL',content_ids:[String(c.pid)]})}catch(e){}};
+  try{window.fbq&&fbq('trackCustom',c.av?'LP_AdicionouAvulso':'LP_AdicionouKit',{value:c.preco,currency:'BRL',content_ids:[String(c.pid)]})}catch(e){}};
 $('maisum').addEventListener('click',()=>setTimeout(()=>document.querySelector('.bhead').scrollIntoView({behavior:'smooth'}),260));
-const postFr=it=>new Promise(res=>{const f=document.createElement('form');f.method='post';f.action='https://www.nikodogs.com.br/comprar/';f.target='cartfr';[['add_to_cart',it.pid],['variation[0]',it.tam],['quantity',it.q]].forEach(([k,v])=>{const i=document.createElement('input');i.type='hidden';i.name=k;i.value=v;f.appendChild(i)});document.body.appendChild(f);const fr=$('cartfr');let ok=false;const done=()=>{if(ok)return;ok=true;fr.removeEventListener('load',done);f.remove();res()};fr.addEventListener('load',done);setTimeout(done,6000);f.submit()});
+const postFr=it=>new Promise(res=>{const f=document.createElement('form');f.method='post';f.action='https://www.nikodogs.com.br/comprar/';f.target='cartfr';[['add_to_cart',it.pid]].concat(it.tam?[['variation[0]',it.tam]]:[],[['quantity',it.q]]).forEach(([k,v])=>{const i=document.createElement('input');i.type='hidden';i.name=k;i.value=v;f.appendChild(i)});document.body.appendChild(f);const fr=$('cartfr');let ok=false;const done=()=>{if(ok)return;ok=true;fr.removeEventListener('load',done);f.remove();res()};fr.addEventListener('load',done);setTimeout(done,6000);f.submit()});
 let enviando=false;
 $('finalizar').onclick=async()=>{if(!bag.length||enviando)return;enviando=true;const t=bag.reduce((a,b)=>a+b.q*b.preco,0);
   try{window.fbq&&fbq('trackCustom','LP_FoiProCarrinho',{value:t,currency:'BRL',num_items:bag.reduce((a,b)=>a+b.q,0)})}catch(e){}
   $('finalizar').textContent='Levando para o site...';
   for(const it of bag.slice(0,-1))await postFr(it);
-  const last=bag[bag.length-1];$('f_pid').value=last.pid;$('f_var').value=last.tam;$('f_qty').value=last.q;
+  const last=bag[bag.length-1];$('f_pid').value=last.pid;$('f_var').value=last.tam;$('f_var').disabled=!last.tam;$('f_qty').value=last.q;
   bag.length=0;save();$('cartform').submit()};
 /* barra do topo rotativa */
 const MSG=['Pedido pago até 11h em dia útil sai no mesmo dia','Troca de tamanho grátis, frete por nossa conta','No kit, a coleira vai de presente','Consulte o frete pelo CEP antes de comprar'];let mi=0;
