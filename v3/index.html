@@ -148,7 +148,7 @@ header{display:flex;justify-content:space-between;align-items:center;padding:12p
   #dpov{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;clip-path:circle(0% at 50% 45%);will-change:clip-path}
   .dsh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.3) 0,rgba(0,0,0,0) 28%,rgba(0,0,0,0) 50%,rgba(0,0,0,.8) 100%);pointer-events:none}
   .dt{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:0 22px calc(96px + env(safe-area-inset-bottom,0px));transition:opacity .4s;opacity:0}
-  .dt.on{opacity:1}.dt b{display:block;font-family:'Rubik Mono One';font-weight:400;font-size:clamp(28px,8.2vw,40px);line-height:1.1;margin-bottom:10px;text-wrap:balance}
+  .dt.on{opacity:1}.dt b{display:block;font-family:'Rubik Mono One';font-weight:400;font-size:clamp(22px,6.4vw,32px);line-height:1.1;margin-bottom:10px;text-wrap:balance}
   .dt .eyebrow{color:var(--verde);opacity:1;margin-bottom:8px}.dt span{font-size:15px}
   @media (prefers-reduced-motion:reduce){.dive{height:auto}.dive .cpan{position:relative}#dpov{display:none}.dt{opacity:1;position:static;padding-top:14px}.dt+.dt{display:none}}
   </style>
@@ -159,9 +159,9 @@ header{display:flex;justify-content:space-between;align-items:center;padding:12p
       <video id="dpov" muted playsinline loop preload="metadata" poster="m/pov.jpg" src="m/pov.mp4"></video>
       <div class="dsh"></div>
       <div class="hint">role ↓</div>
-      <div class="dt on"><div class="eyebrow">Niko Dogs</div><b>Veja a vida com bons olhos</b><span>Role para ver com os olhos dela.</span></div>
-      <div class="dt"><b>Chega mais perto</b><span>O mundo fica diferente dessa altura.</span></div>
-      <div class="dt"><div class="eyebrow">Na altura dela</div><b>Todo passeio é o melhor do dia</b><span>A gente só faz o que vai junto: peitoral, guia e coleira.</span></div>
+      <div class="dt on"><b>E se conseguíssemos ver o mundo da forma que eles veem?</b><span>Role para ver com os olhos dela.</span></div>
+      <div class="dt"><b>E se conseguíssemos ver o mundo da forma que eles veem?</b></div>
+      <div class="dt"><div class="eyebrow">Veja a vida com bons olhos</div><b>Todo passeio é o melhor do dia</b><span>A gente faz o que vai junto: peitoral, guia e coleira.</span></div>
     </div>
   </div>
   <div class="cpan" data-pan>
@@ -571,7 +571,7 @@ function u(){tk=false;const r=d.getBoundingClientRect(),p=cl(-r.top,0,r.height-i
  const k=cl(p,.4,.64);pu.style.opacity=k?1:0;pu.style.transform='scale('+(1+Math.pow(k,2)*260)+')';
  const o=ease(cl(p,.64,.9));pv.style.clipPath='circle('+(o*130)+'% at 50% 45%)';
  if(o>0&&!playing){playing=true;const q=pv.play();q&&q.catch(()=>{})}else if(o===0&&playing){playing=false;pv.pause()}
- const st=p<.14?0:p<.6?1:p>.72?2:-1;ts.forEach((t,n)=>t.classList.toggle('on',n===st));hint.style.opacity=p<.05?.85:0}
+ const st=p<.1?0:p<.66?1:p>.74?2:-1;ts.forEach((t,n)=>t.classList.toggle('on',n===st));hint.style.opacity=p<.05?.85:0}
 addEventListener('scroll',()=>{if(!tk){tk=true;requestAnimationFrame(u)}},{passive:true});addEventListener('resize',u);u();
 try{window.fbq&&fbq('trackCustom','LP_V3_Visita')}catch(e){}})();
 </script>
