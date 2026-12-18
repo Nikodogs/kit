@@ -262,6 +262,7 @@ footer{padding:36px 18px 100px;text-align:center;font-size:13px;opacity:.8}
 {
 const IMG='https://acdn-us.mitiendanube.com/stores/001/448/639/products/';
 const PH=['https://acdn-us.mitiendanube.com/stores/001/448/639/media/e5af5850-chat-5d5e215cb78e/source.jpg','https://acdn-us.mitiendanube.com/stores/001/448/639/media/ef4ef4a4-chat-968713460ecb/source.jpg','https://acdn-us.mitiendanube.com/stores/001/448/639/media/300d7b54-chat-2e941cbd5e20/source.jpg'];
+const LIFE={"Verde Neon": ["https://acdn-us.mitiendanube.com/stores/001/448/639/products/nikoneonfevereiro-55-9c84cccb8c504ff6ac17509612320814-1024-1024.webp", "https://acdn-us.mitiendanube.com/stores/001/448/639/products/1wvdcrxqlrnobofgjotn8ioxjcq0degjf-12e285ad365f68bc3c17961399100046-1024-1024.webp"], "Laranja Neon": ["https://acdn-us.mitiendanube.com/stores/001/448/639/products/niko_coleiras-10-24a9b3f32934b3c43117509610400698-1024-1024.webp", "https://acdn-us.mitiendanube.com/stores/001/448/639/products/1diyetfrqcxfvvlq-it3mg1if987vnnt3-15a626a633febba32517961398934027-1024-1024.webp", "https://acdn-us.mitiendanube.com/stores/001/448/639/products/1n5z4t0eudetlj2du1aorwh708ovswbiz-3fd9823dfc33adfa3f17961398947464-1024-1024.webp"], "Planet Life": ["https://acdn-us.mitiendanube.com/stores/001/448/639/products/niko_coleiras-17-68d482847ace453f7117509609186469-1024-1024.webp", "https://acdn-us.mitiendanube.com/stores/001/448/639/products/guia-planet-life-2b2b3eda6ea644aa8217509602202001-1024-1024.webp"], "Shore": ["https://acdn-us.mitiendanube.com/stores/001/448/639/products/1x9eed8ac6awfsgar47tseej7eb0ndcqj-9e7585d2d60d635e7917961398258738-1024-1024.webp", "https://acdn-us.mitiendanube.com/stores/001/448/639/products/1ihrcpx6fqtqm9dduq_ocbb17zhgc6iiu-c0b52f9dfc6adbdf5e17961398272002-1024-1024.webp", "https://acdn-us.mitiendanube.com/stores/001/448/639/products/1g_iu7h65r8mqpujw0xbi1cxefvqifswp-a7ea089e2b6e15cdaa17961398285385-1024-1024.webp"], "Horizon": ["https://acdn-us.mitiendanube.com/stores/001/448/639/products/1xrgyuf3qycjae_yxwwuidpb1dmecymbv-f688bcc1e67048a46917961398463715-1024-1024.webp", "https://acdn-us.mitiendanube.com/stores/001/448/639/products/1kkuawzzitmd1n3xfhsnxxssss2vlvqet-473ff1d1b2d5b667e317961398477622-1024-1024.webp"], "Checkerboard": ["https://acdn-us.mitiendanube.com/stores/001/448/639/products/1l03jgceqyo0eo8-wm4wul9ijtehkzyqd-d4ea890f33c2b91da317961398904373-1024-1024.webp", "https://acdn-us.mitiendanube.com/stores/001/448/639/products/1fficnaoullhe5_hwgmsuyubnkh6q9tlp-a4fde15758db707f8717961398917815-1024-1024.webp"]};
 const KITS={
  passeio:{tab:'Kit Passeio',nome:'Kit Passeio',preco:199,velho:247,eco:48,
   itens:['Peitoral H com ferragens metálicas','Guia com mosquetão de trava de rosca','Coleira de presente, mesmo tamanho do peitoral'],
@@ -299,8 +300,8 @@ function opts(el,list,cur,key){
     b.onclick=()=>{s[key]=k;if(key==='kit'&&!KITS[s.kit].est[s.est])s.est='Checkerboard';draw(key!=='tam')};el.appendChild(b)});
 }
 function gallery(){
-  const k=KITS[s.kit],e=k.est[s.est],imgs=[src(e.img)].concat(PH.map(u=>(window.PRE&&PRE[u])||u));
-  $('gal').innerHTML=imgs.map((u,i)=>'<img src="'+u+'" alt="'+(i?'Cachorro usando Niko':k.nome+' '+s.est)+'" loading="'+(i?'lazy':'eager')+'">').join('');
+  const k=KITS[s.kit],e=k.est[s.est],P=PECAS[s.est]||{},pc=k.box.map(b=>P[b[0]]).filter(Boolean).map(u=>u.replace('-640-0.webp','-1024-1024.webp')),lf=(LIFE[s.est]||[]).concat(s.est==='Checkerboard'?PH:[]),imgs=[src(e.img)].concat(lf,pc).map(u=>(window.PRE&&PRE[u])||u);
+  $('gal').innerHTML=imgs.map((u,i)=>'<img src="'+u+'" alt="'+(i?'Niko '+s.est:k.nome+' '+s.est)+'" loading="'+(i?'lazy':'eager')+'">').join('');
   $('dots').innerHTML=imgs.map((u,i)=>'<i class="'+(i?'':'on')+'"></i>').join('');
   $('gal').scrollLeft=0;
 }
