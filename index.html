@@ -249,7 +249,7 @@ footer{padding:36px 18px 100px;text-align:center;font-size:13px;opacity:.8}
   <div class="dft">
     <div class="drow"><span>Subtotal</span><strong id="dsub">R$ 0</strong></div>
     <div class="drow dfr"><span>Frete</span><span id="dfrete">calculado no site</span></div>
-    <p class="dgift">Cada kit leva a coleira da mesma estampa de presente.</p>
+    <p class="dgift">Cada kit leva a coleira da mesma estampa de presente.</p><p class="dgift" id="drec" hidden>Recesso: pedidos de 25/12 a 03/01 são enviados a partir de 04/01.</p>
     <button type="button" class="btn" id="finalizar">Finalizar compra</button>
     <button type="button" class="more" id="maisum" data-dclose>Continuar comprando</button>
     <p class="dnote">Você finaliza no site da Niko, com Pix ou cartão.</p>
@@ -370,13 +370,18 @@ function draw(g){
 draw(true);
 $('gal').addEventListener('scroll',()=>{const i=Math.round($('gal').scrollLeft/$('gal').clientWidth);[...$('dots').children].forEach((d,j)=>d.classList.toggle('on',i===j))},{passive:true});
 /* saída de Campinas: dia útil, corte 11h */
-const FER=['12-24','12-25','12-31','01-01'];
+/* recesso 25/12/2026 a 03/01/2027: sem envio; volta em 04/01 */
+const REC=Date.now()<new Date('2027-01-04T00:00:00-03:00').getTime();
+const FER=['12-24','12-25','12-26','12-27','12-28','12-29','12-30','12-31','01-01','01-02','01-03'];
 const util=d=>{const w=d.getDay(),md=String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');return w&&w<6&&!FER.includes(md)};
 const now=new Date();let d=new Date(now);
 if(!(util(d)&&now.getHours()<11)){do{d.setDate(d.getDate()+1)}while(!util(d))}
+const SAIDA=new Date(d);
 const dias=['dom','seg','ter','qua','qui','sex','sáb'],hoje=d.toDateString()===now.toDateString();
 $('saida').textContent=hoje?'Hoje':dias[d.getDay()]+', '+d.getDate()+'/'+(d.getMonth()+1);
 $('shipmsg').textContent=hoje?'Pagando até 11h, seu pedido sai de Campinas hoje.':'Pagando agora, seu pedido sai de Campinas '+dias[d.getDay()]+', '+d.getDate()+'/'+(d.getMonth()+1)+'.';
+if(REC){$('shipmsg').textContent='Recesso de fim de ano: pedidos feitos de 25/12 a 03/01 saem de Campinas na segunda, 4/1. A previsão de entrega abaixo já conta a partir dessa data.';
+  document.querySelectorAll('details').forEach(x=>{const q=x.querySelector('summary'),p=x.querySelector('p');if(q&&p&&q.textContent.trim()==='Quando chega?')p.textContent='Estamos em recesso de 25/12 a 03/01: pedidos feitos nesse período saem de Campinas na segunda, 4/1. Coloque seu CEP no campo de frete, logo abaixo do botão de compra, para ver a previsão já contando a partir dessa data. O valor exato aparece no carrinho.'})}
 
 /* frete: base de referência por estado (simulação no site em 18/12/2026, 1 kit, capital) */
 const FR={"AC": {"r": ["Jadlog Econômico", 21, 21, 26.75], "f": ["Correios SEDEX", 7, 11, 61.0]}, "AL": {"r": ["Jadlog Econômico", 15, 15, 19.87], "f": ["Correios SEDEX", 6, 6, 61.0]}, "AM": {"r": ["Jadlog Econômico", 21, 21, 26.75], "f": ["Correios SEDEX", 6, 6, 61.0]}, "AP": {"r": ["Jadlog Econômico", 20, 20, 25.64], "f": ["Loggi Econômico", 16, 16, 56.41]}, "BA": {"r": ["Jadlog Econômico", 11, 11, 18.48], "f": ["Correios SEDEX", 6, 6, 41.36]}, "CE": {"r": ["Jadlog Econômico", 15, 15, 22.28], "f": ["Correios SEDEX", 6, 6, 52.58]}, "DF": {"r": ["Jadlog Econômico", 10, 10, 16.27], "f": ["Correios SEDEX", 5, 5, 30.14]}, "ES": {"r": ["Jadlog Econômico", 11, 11, 15.38], "f": ["Correios SEDEX", 6, 6, 30.14]}, "GO": {"r": ["Jadlog Econômico", 10, 10, 16.42], "f": ["Correios SEDEX", 6, 6, 30.14]}, "MA": {"r": ["Jadlog Econômico", 15, 15, 19.36], "f": ["Correios SEDEX", 6, 6, 61.0]}, "MG": {"r": ["Loggi Econômico", 6, 6, 16.85], "f": ["Loggi Econômico", 6, 6, 16.85]}, "MS": {"r": ["Jadlog Econômico", 11, 11, 20.55], "f": ["Correios SEDEX", 6, 6, 30.14]}, "MT": {"r": ["Jadlog Econômico", 12, 12, 18.43], "f": ["Correios SEDEX", 6, 6, 41.36]}, "PA": {"r": ["Jadlog Econômico", 12, 12, 20.19], "f": ["Correios SEDEX", 6, 6, 52.58]}, "PB": {"r": ["Jadlog Econômico", 12, 12, 20.87], "f": ["Correios SEDEX", 6, 6, 61.0]}, "PE": {"r": ["Loggi Econômico", 11, 11, 20.17], "f": ["Correios SEDEX", 6, 6, 52.58]}, "PI": {"r": ["Jadlog Econômico", 16, 16, 20.09], "f": ["Correios SEDEX", 6, 6, 61.0]}, "PR": {"r": ["Loggi Econômico", 6, 6, 16.52], "f": ["Correios SEDEX", 5, 5, 30.14]}, "RJ": {"r": ["Jadlog Econômico", 10, 10, 15.89], "f": ["Correios SEDEX", 5, 5, 30.14]}, "RN": {"r": ["Jadlog Econômico", 12, 12, 20.87], "f": ["Correios SEDEX", 6, 6, 61.0]}, "RO": {"r": ["Jadlog Econômico", 16, 16, 25.83], "f": ["Correios SEDEX", 6, 6, 61.0]}, "RR": {"r": ["Jadlog Econômico", 21, 21, 25.87], "f": ["Correios SEDEX", 6, 6, 61.0]}, "RS": {"r": ["Jadlog Econômico", 10, 10, 16.75], "f": ["Correios SEDEX", 6, 6, 30.14]}, "SC": {"r": ["Jadlog Econômico", 11, 11, 16.41], "f": ["Correios SEDEX", 6, 6, 30.14]}, "SE": {"r": ["Jadlog Econômico", 11, 11, 18.68], "f": ["Correios SEDEX", 6, 6, 61.0]}, "SP": {"r": ["Correios SEDEX", 5, 5, 12.49], "f": ["Correios SEDEX", 5, 5, 12.49]}, "TO": {"r": ["Jadlog Econômico", 11, 11, 20.56], "f": ["Correios SEDEX", 6, 6, 52.58]}};
@@ -393,11 +398,11 @@ $('cepform').addEventListener('submit',e=>{
   const uf=(UFS.find(r=>n>=r[0]&&n<=r[1])||[])[2];
   if(!uf||!FR[uf]){fe.textContent='Não encontramos esse CEP. Confira os números ou fale com a gente no WhatsApp.';return}
   const cps=n>=13000000&&n<=13149999,r=FR[uf],ops=[r.f];if(r.r[0]!==r.f[0])ops.push(r.r);
-  if(cps)ops.unshift(['Entrega local (iFood)',0,0,18.74]);
-  ops.forEach(o=>{const d=document.createElement('div');d.className='op';const t=document.createElement('div');const b=document.createElement('b');b.textContent=o[0].replace(' Econômico','');t.appendChild(b);t.append(o[1]===0?'Chega no mesmo dia':'Chega em '+dias2(o[1],o[2])+', até '+dm(addUteis(new Date(),o[2])));const p=document.createElement('span');p.textContent='a partir de '+brl(o[3]);d.append(t,p);fe.appendChild(d)});
-  const sm=document.createElement('small');sm.textContent='Estimativa para '+uf+' e 1 kit. O valor e o prazo exatos aparecem no carrinho.';fe.appendChild(sm);
+  if(cps&&!REC)ops.unshift(['Entrega local (iFood)',0,0,18.74]);
+  ops.forEach(o=>{const d=document.createElement('div');d.className='op';const t=document.createElement('div');const b=document.createElement('b');b.textContent=o[0].replace(' Econômico','');t.appendChild(b);t.append(o[1]===0?'Chega no mesmo dia':'Chega em '+dias2(o[1],o[2])+', até '+dm(addUteis(REC?SAIDA:new Date(),o[2])));const p=document.createElement('span');p.textContent='a partir de '+brl(o[3]);d.append(t,p);fe.appendChild(d)});
+  const sm=document.createElement('small');sm.textContent=REC?'Estimativa para '+uf+' e 1 kit, com envio a partir de 4/1 por causa do recesso. O site mostra o prazo sem o recesso: vale a data daqui.':'Estimativa para '+uf+' e 1 kit. O valor e o prazo exatos aparecem no carrinho.';fe.appendChild(sm);
   window.LASTFR=uf+': a partir de '+brl(Math.min(r.f[3],r.r[3]))+' (1 kit)';renderCart();
-  $('prev').textContent=cps?'Hoje':'até '+dm(addUteis(new Date(),r.f[2]));
+  $('prev').textContent=cps&&!REC?'Hoje':'até '+dm(addUteis(REC?SAIDA:new Date(),r.f[2]));
   try{window.fbq&&fbq('trackCustom','ConsultaFrete',{uf:uf})}catch(x){}
   try{window.gtag&&gtag('event','lp_consulta_frete',{uf:uf})}catch(x){}
 });
@@ -446,7 +451,9 @@ $('finalizar').onclick=async()=>{if(!bag.length||enviando)return;enviando=true;c
   const last=bag[bag.length-1];$('f_pid').value=last.pid;$('f_var').value=last.tam;$('f_var').disabled=!last.tam;$('f_qty').value=last.q;
   bag.length=0;save();$('cartform').action=CART;$('cartform').submit()};
 /* barra do topo rotativa */
-const MSG=['Pedido pago até 11h em dia útil sai no mesmo dia','Troca de tamanho grátis, frete por nossa conta','No kit, a coleira vai de presente','Consulte o frete pelo CEP antes de comprar'];let mi=0;
+const AVREC='Pedidos de 25/12 a 03/01 são enviados a partir de 04/01';const MSG=[REC?AVREC:'Pedido pago até 11h em dia útil sai no mesmo dia','Troca de tamanho grátis, frete por nossa conta','No kit, a coleira vai de presente','Consulte o frete pelo CEP antes de comprar'];let mi=0;
+if(REC)$('drec').hidden=false;
+if(REC){MSG.splice(2,0,AVREC);$('topbar').textContent=AVREC}
 setInterval(()=>{mi=(mi+1)%MSG.length;$('topbar').textContent=MSG[mi]},4000);
 const st=$('sticky'),bx=$('comprar-box');
 addEventListener('scroll',()=>{const r=bx.getBoundingClientRect();st.classList.toggle('on',r.bottom<0)},{passive:true});
